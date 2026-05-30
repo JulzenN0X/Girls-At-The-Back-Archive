@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Girls at the Back • Archive</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #140d0f 0%, #2b1216 50%, #1a0f1c 100%);
+            --surface: #221618;
+            --crimson-primary: #da4157;
+            --crimson-hover: #ff5c75;
+            --crimson-light: rgba(218, 65, 87, 0.15);
+            --text-dark: #f5ebeb;
+            --text-muted: #bda6a8;
+            --border-color: rgba(235, 220, 217, 0.12);
+            --radius-lg: 16px;
+            --radius-sm: 8px;
+            --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 25px;
+            gap: 20px;
+        }
+
+        .brand-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 600;
+            color: var(--crimson-primary);
+            letter-spacing: -0.01em;
+            line-height: 1.1;
+        }
+
+        .brand-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .roster-badge {
+            display: inline-block;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: var(--crimson-primary);
+            font-weight: 600;
+            margin-top: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-trigger {
+            background-color: var(--crimson-primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(218, 65, 87, 0.2);
+        }
+
+        .btn-trigger:hover {
+            background-color: var(--crimson-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(218, 65, 87, 0.35);
+        }
+
+        /* Combined Container Control Layout for Filters + Sorters Row */
+        .controls-wrapper {
+            max-width: 1200px;
+            margin: 0 auto 40px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            background: var(--surface);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--crimson-primary);
+            color: white;
+            border-color: var(--crimson-primary);
+            box-shadow: 0 4px 10px rgba(218, 65, 87, 0.2);
+        }
+
+        /* Sleek Timeline Sorter Dropdown Styling */
+        .timeline-sorter {
+            background: var(--surface);
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .timeline-sorter:focus {
+            border-color: var(--crimson-primary);
+            box-shadow: 0 0 8px rgba(218, 65, 87, 0.2);
+        }
+
+        /* Timeline Layout Architecture Framework Elements */
+        .gallery-main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+
+        .timeline-header {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.03em;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(235, 220, 217, 0.06);
+            width: 100%;
+        }
+
+        .timeline-group-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .gallery-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+            height: 300px;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(218, 65, 87, 0.4);
+            box-shadow: 0 16px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .gallery-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .brand-title { font-size: 2.2rem; }
+            .btn-trigger { width: 100%; text-align: center; }
+            .gallery-card { height: 260px; }
+            .controls-wrapper { flex-direction: column; align-items: stretch; gap: 15px; }
+            .timeline-sorter { width: 100%; }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 7, 8, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: #231618;
+            padding: 35px;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-box h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--crimson-primary);
+            margin-bottom: 20px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-dark); }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            outline: none;
+            background: rgba(15, 10, 11, 0.4);
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--crimson-primary);
+            background: rgba(15, 10, 11, 0.7);
+        }
+
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 25px; }
+        .btn-cancel { background: transparent; border: 1px solid var(--border-color); padding: 10px 20px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; color: var(--text-muted); }
+        .btn-submit { background: var(--crimson-primary); color: white; border: none; padding: 10px 20px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; }
+
+        .lightbox-box { background: transparent; box-shadow: none; border: none; max-width: 800px; display: flex; flex-direction: column; align-items: center; }
+        .lightbox-box img { max-width: 95%; max-height: 65vh; border-radius: var(--radius-lg); margin-bottom: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .lightbox-info { background: #231618; padding: 25px 30px; border-radius: var(--radius-lg); width: 95%; color: var(--text-dark); text-align: center; border: 1px solid var(--border-color); box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+        .lightbox-info .date { font-size: 0.8rem; color: var(--crimson-primary); display: block; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+        
+        .lightbox-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .lightbox-actions button {
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-lb-download { background: #28a745; }
+        .btn-lb-download:hover { background: #218838; }
+        .btn-lb-edit { background: rgba(224, 168, 0, 0.9); }
+        .btn-lb-edit:hover { background: rgba(224, 168, 0, 1); }
+        .btn-lb-delete { background: rgba(220, 53, 69, 0.9); }
+        .btn-lb-delete:hover { background: rgba(220, 53, 69, 1); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <div class="brand-title">Girls at the Back</div>
+            <div class="brand-subtitle">An Archive • Est. 2024</div>
+            <div class="roster-badge">Julz · Martha · Nica · Zoe · Zyra</div>
+        </div>
+        <button class="btn-trigger" onclick="openUploadModal()">+ Add New Memory</button>
+    </header>
+
+    <div class="controls-wrapper">
+        <div id="filterBar" class="filter-bar">
+            <button class="filter-btn active" onclick="filterGallery('ALL')">All Photos</button>
+        </div>
+        
+        <select class="timeline-sorter" onchange="handleChronologicalSortChange(this)">
+            <option value="NEWEST">Newest to Oldest ⏳</option>
+            <option value="OLDEST">Oldest to Newest ⌛</option>
+        </select>
+    </div>
+
+    <main id="galleryGrid" class="gallery-main-container"></main>
+
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>Confirm Delete Memory</h2>
+            <form id="deleteForm" onsubmit="handleSecureDelete(event)">
+                <input type="hidden" id="deleteMemoryId">
+                <div class="form-group">
+                    <label for="deleteGroupPassword">Secret Group Password:</label>
+                    <input type="password" id="deleteGroupPassword" required placeholder="Enter entry code to confirm deletion">
+                </div>
+                <p style="font-size: 0.85rem; color: #ff5c75; margin-bottom: 15px; font-weight: 500;">⚠️ This action is permanent and cannot be undone.</p>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                    <button type="submit" class="btn-submit" style="background-color: #dc3545;">Delete Permanently 🗑️</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="uploadModal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>Add New Memory</h2>
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label for="groupPassword">Secret Group Password:</label>
+                    <input type="password" id="groupPassword" required placeholder="Enter entry code">
+                </div>
+                <div class="form-group">
+                    <label for="memoryDate">Memory Date:</label>
+                    <input type="date" id="memoryDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="albumSelect">Select Album or Create New:</label>
+                    <select id="albumSelect" onchange="toggleNewAlbumField('albumSelect', 'newAlbumInput')"></select>
+                    <input type="text" id="newAlbumInput" placeholder="Type new album title..." style="display:none; margin-top:10px;">
+                </div>
+                <div class="form-group">
+                    <label for="memoryImage">Choose Photos:</label>
+                    <input type="file" id="memoryImage" accept="image/*" multiple required>
+                </div>
+                <div class="form-group">
+                    <label for="memoryDesc">Caption / Description (Optional):</label>
+                    <textarea id="memoryDesc" rows="3" placeholder="Write the memory details..."></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeUploadModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Upload Memory ✨</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>Edit Memory Details</h2>
+            <form id="editForm">
+                <input type="hidden" id="editMemoryId">
+                <div class="form-group">
+                    <label for="editGroupPassword">Confirm Secret Password:</label>
+                    <input type="password" id="editGroupPassword" required placeholder="Enter entry code to verify">
+                </div>
+                <div class="form-group">
+                    <label for="editAlbumSelect">Move to Album:</label>
+                    <select id="editAlbumSelect" onchange="toggleNewAlbumField('editAlbumSelect', 'editNewAlbumInput')"></select>
+                    <input type="text" id="editNewAlbumInput" placeholder="Type new album title..." style="display:none; margin-top:10px;">
+                </div>
+                <div class="form-group">
+                    <label for="editMemoryDesc">Update Caption / Description (Optional):</label>
+                    <textarea id="editMemoryDesc" rows="3"></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Changes 💾</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="lightbox" class="modal-overlay" onclick="closeLightbox()">
+        <div class="modal-box lightbox-box" onclick="event.stopPropagation()">
+            <img id="lightboxImg" src="" alt="Zoomed Display Target View">
+            <div class="lightbox-info">
+                <span id="lightboxDate" class="date"></span>
+                <span id="lightboxAlbum" class="album-tag" style="display:inline-block; margin-bottom: 8px;"></span>
+                <p id="lightboxText" style="font-size: 1.05rem; line-height: 1.5; font-weight: 500; margin-bottom: 10px;"></p>
+                
+                <div class="lightbox-actions">
+                    <button id="lightboxDownloadBtn" class="btn-lb-download">Download 📥</button>
+                    <button id="lightboxEditBtn" class="btn-lb-edit">Edit ✏️</button>
+                    <button id="lightboxDeleteBtn" class="btn-lb-delete">Delete 🗑️</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openDeleteModal(id) {
+            document.getElementById('deleteMemoryId').value = id;
+            document.getElementById('deleteGroupPassword').value = '';
+            document.getElementById('deleteModal').style.display = 'flex';
+            document.getElementById('deleteModal').style.zIndex = '1300'; 
+        }
+        
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        async function handleSecureDelete(event) {
+            event.preventDefault();
+            const memoryId = document.getElementById('deleteMemoryId').value;
+            const enteredPassword = document.getElementById('deleteGroupPassword').value;
+            
+            if (typeof verifyGroupPassword === "function") {
+                const isValid = await verifyGroupPassword(enteredPassword);
+                if (!isValid) { alert("Wrong secret password!"); return; }
+            }
+
+            if (typeof deleteMemory === "function") {
+                await deleteMemory(memoryId);
+                if (typeof closeLightbox === "function") closeLightbox(); 
+            }
+            closeDeleteModal();
+        }
+
+        async function triggerAutomaticDownload(event) {
+            event.preventDefault(); 
+            const imageUrl = document.getElementById('lightboxImg').src;
+            if (!imageUrl) return;
+
+            const downloadBtn = document.getElementById('lightboxDownloadBtn');
+            const originalText = downloadBtn.innerHTML;
+            
+            try {
+                downloadBtn.innerHTML = "Saving... ⏳";
+                downloadBtn.style.pointerEvents = "none";
+
+                const response = await fetch(imageUrl);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                
+                const tempLink = document.createElement('a');
+                tempLink.style.display = 'none';
+                tempLink.href = blobUrl;
+                
+                const fileName = `girls-at-the-back-${window.activeMemoryId || 'memory'}.jpg`;
+                tempLink.setAttribute('download', fileName);
+                
+                document.body.appendChild(tempLink);
+                tempLink.click();
+                
+                document.body.removeChild(tempLink);
+                window.URL.revokeObjectURL(blobUrl);
+            } catch (error) {
+                console.error("Download failed, falling back to window anchor:", error);
+                window.open(imageUrl, '_blank');
+            } finally {
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.style.pointerEvents = "auto";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('lightboxDownloadBtn').addEventListener('click', triggerAutomaticDownload);
+
+            document.getElementById('lightboxEditBtn').addEventListener('click', () => {
+                if (window.activeMemoryId && typeof openEditModal === 'function') {
+                    openEditModal(window.activeMemoryId);
+                }
+            });
+
+            document.getElementById('lightboxDeleteBtn').addEventListener('click', () => {
+                if (window.activeMemoryId) {
+                    openDeleteModal(window.activeMemoryId);
+                }
+            });
+        });
+    </script>
+
+    <script src="app.js"></script>
+</body>
+</html>
